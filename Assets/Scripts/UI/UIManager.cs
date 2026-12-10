@@ -5,7 +5,8 @@ using TMPro;
 public class UIManager : MonoBehaviour
 {
     [Header("Health UI")]
-    [SerializeField] private TextMeshProUGUI healthText;
+    //[SerializeField] private TextMeshProUGUI healthText;
+    [SerializeField] private Slider healthSlider;
 
     [Header("Ammo UI")]
     [SerializeField] private TextMeshProUGUI ammoText;
@@ -48,10 +49,14 @@ public class UIManager : MonoBehaviour
 
     private void UpdateHealthUI(float currentHealth, float maxHealth)
     {
-        if (healthText != null)
+        if (healthSlider != null)
         {
-            healthText.text = $"Hp: {currentHealth} / {maxHealth}";
+            healthSlider.value = (currentHealth / maxHealth);
         }
+        //if (healthText != null)
+        //{
+        //    healthText.text = $"Hp: {currentHealth} / {maxHealth}";
+        //}
     }
 
     private void UpdateAmmoUI(int currentMag, int magCapacity, int totalReserves)
