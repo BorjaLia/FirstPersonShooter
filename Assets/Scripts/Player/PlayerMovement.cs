@@ -46,7 +46,12 @@ public class PlayerMovement : MonoBehaviour
 
     private float xRotation = 0f;
 
+    public event Action<bool> OnDashChange;
+
     private IGameplayManager gameplayManager;
+
+    private void Awake() { ServiceLocator.Register(this); }
+    private void OnDestroy() { ServiceLocator.Unregister<PlayerMovement>(); }
 
     void Start()
     {
@@ -58,6 +63,8 @@ public class PlayerMovement : MonoBehaviour
         if (!groundCheck) Debug.LogError("No floor check found!");
 
         gameplayManager = ServiceLocator.Get<IGameplayManager>();
+
+        OnDashChange?.Invoke(true);
     }
 
     void Update()
@@ -117,7 +124,15 @@ public class PlayerMovement : MonoBehaviour
 
     private void Dash()
     {
-        if (currentDashCooldown > 0.0f) currentDashCooldown -= Time.fixedDeltaTime;
+        if (currentDashCooldown > 0.0f)
+        {
+            currentDashCooldown -= Time.fixedDeltaTime;
+            if(currentDashCooldown <= 0.0f)
+            {
+                currentDashCooldown = 0.0f;
+                OnDashChange?.Invoke(true);
+            }
+        }
 
         if (queueDash)
         {
@@ -133,6 +148,7 @@ public class PlayerMovement : MonoBehaviour
                 currentDashDirection = transform.TransformDirection(localDashDir);
             }
             queueDash = false;
+            OnDashChange?.Invoke(false);
         }
 
         if (isDashing)
